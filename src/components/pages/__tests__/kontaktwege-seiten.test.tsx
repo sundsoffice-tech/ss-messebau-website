@@ -66,7 +66,7 @@ describe('LeistungenMessebauPage', () => {
 describe('KontaktPage', () => {
   it('Telefon-Link zählt phone_click mit Ort kontakt_seite', () => {
     render(<KontaktPage />)
-    fireEvent.click(preventNavigation(screen.getByRole('link', { name: '+49 1514 0368754' })))
+    fireEvent.click(preventNavigation(screen.getByRole('link', { name: '+49 1514 0322125' })))
     expect(trackPhoneClick).toHaveBeenCalledTimes(1)
     expect(trackPhoneClick).toHaveBeenCalledWith('kontakt_seite')
   })
