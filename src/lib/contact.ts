@@ -7,11 +7,11 @@
  */
 export const CONTACT = {
   /** E.164 ohne Leerzeichen – für tel:-Links */
-  phoneE164: '+4915140368754',
+  phoneE164: '+4915140322125',
   /** Anzeigeform, wie sie gesprochen und gelesen wird */
-  phoneDisplay: '+49 1514 0368754',
+  phoneDisplay: '+49 1514 0322125',
   /** WhatsApp verlangt die Nummer ohne "+" und ohne Leerzeichen */
-  whatsappNumber: '4915140368754',
+  whatsappNumber: '4915140322125',
   email: 'info@sundsmessebau.com',
 } as const
 

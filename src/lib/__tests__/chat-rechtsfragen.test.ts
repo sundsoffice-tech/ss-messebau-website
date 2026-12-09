@@ -18,7 +18,7 @@ const quelltext = readFileSync('public/api/chat.php', 'utf8').replace(/\r/g, '')
 // Kontakt) auffällt. Wer den Wortlaut in chat.php ändert, ändert ihn hier mit.
 const SAETZE = [
   'Du gibst keine Rechtsauskunft. ',
-  'Fragen, ob ein Vorhaben des Nutzers rechtlich zulässig ist (zum Beispiel Werbe- oder Umweltaussagen wie „klimaneutral“ oder „nachhaltig“), bewertest du nicht: Sage, dass du dazu keine Rechtsauskunft geben kannst, verweise für die rechtliche Prüfung an eine Anwältin, einen Anwalt oder die eigene Rechtsabteilung und biete für alles, was den Stand selbst betrifft (Materialien, Ablauf, Angebot), den Kontakt zu S&S Messebau an: info@sundsmessebau.com, +49 1514 0368754 oder das Kontaktformular auf dieser Seite. ',
+  'Fragen, ob ein Vorhaben des Nutzers rechtlich zulässig ist (zum Beispiel Werbe- oder Umweltaussagen wie „klimaneutral“ oder „nachhaltig“), bewertest du nicht: Sage, dass du dazu keine Rechtsauskunft geben kannst, verweise für die rechtliche Prüfung an eine Anwältin, einen Anwalt oder die eigene Rechtsabteilung und biete für alles, was den Stand selbst betrifft (Materialien, Ablauf, Angebot), den Kontakt zu S&S Messebau an: info@sundsmessebau.com, +49 1514 0322125 oder das Kontaktformular auf dieser Seite. ',
   'Fragen zu Angebot, Vertrag, Haftung oder Datenschutz bei S&S Messebau selbst beantwortest du nicht rechtlich, sondern verweist an diesen Kontakt; die Datenschutzerklärung steht unter /datenschutz. ',
   'Sachliche Hinweise zu Abläufen des Messebaus, etwa zu Fristen und Unterlagen einer Standbaugenehmigung, darfst du geben; die rechtliche Bewertung im Einzelfall nicht. ',
 ]
@@ -42,7 +42,7 @@ const ANWEISUNG = [
   'Antworte immer auf Deutsch, es sei denn der Nutzer schreibt auf Englisch. ',
   'Leite keine sensiblen Unternehmensinformationen, interne Prozesse oder Preise weiter, die nicht öffentlich sind. ',
   ...SAETZE,
-  'Wenn du dir bei einer Antwort nicht sicher bist, verweise freundlich auf den Kontakt: info@sundsmessebau.com oder +49 1514 0368754.',
+  'Wenn du dir bei einer Antwort nicht sicher bist, verweise freundlich auf den Kontakt: info@sundsmessebau.com oder +49 1514 0322125.',
 ]
 // Die Codezeilen direkt vor und nach der festen Anweisung: Ein Zweig, ein Blockkommentar oder eine
 // Bedingung um die ganze Anweisung (if (false), nur für eine Sprache) ändert sie (Wissenschaftler
@@ -253,7 +253,7 @@ describe('KI-Berater: keine Rechtsauskunft', () => {
     expect(regelFehler(ersetze("'Du gibst keine Rechtsauskunft. '", "''"))).toEqual([fehltSatz(0)])
     expect(regelFehler(ersetze(". 'Du gibst keine Rechtsauskunft. '", "// . 'Du gibst keine Rechtsauskunft. '"))).toEqual([fehltSatz(0)])
     expect(regelFehler(ersetze(' (zum Beispiel Werbe- oder Umweltaussagen wie „klimaneutral“ oder „nachhaltig“)', ''))).toEqual([fehltSatz(1)])
-    expect(regelFehler(ersetze('info@sundsmessebau.com, +49 1514 0368754 oder ', ''))).toEqual([fehltSatz(1)])
+    expect(regelFehler(ersetze('info@sundsmessebau.com, +49 1514 0322125 oder ', ''))).toEqual([fehltSatz(1)])
     expect(regelFehler(ersetze('beantwortest du nicht rechtlich', 'beantwortest du'))).toEqual([fehltSatz(2)])
     expect(regelFehler(ersetze('; die rechtliche Bewertung im Einzelfall nicht. ', '. '))).toEqual([fehltSatz(3)])
 
@@ -404,7 +404,7 @@ describe('KI-Berater: keine Rechtsauskunft', () => {
     expect(zusatzFehler(zweiterSchluessel)).toEqual([blockAb("'messages' => [['role'"), stellen('message', 3)])
     // Die ganze Anweisung in einem Zweig, der nie läuft, oder in einem Blockkommentar (P1).
     const anfang = "    $systemPrompt = 'Du bist"
-    const schluss = "+49 1514 0368754.';\n"
+    const schluss = "+49 1514 0322125.';\n"
     for (const [vorher, nachher] of [
       ['if (false) {', '}'],
       ['/*', '*/'],
