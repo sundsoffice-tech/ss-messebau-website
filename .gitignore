@@ -45,5 +45,9 @@ dist/api/data/bereinigung_lauf.json
 dist/api/data/chat_tagesdeckel.json
 dist/api/data/collect_gesamt.json
 
+# Zeichen des Notfall-Zugangs (admin-notfall.php): liegt nur auf dem Server, nie im Repo
+public/api/data/notfall-*.txt
+dist/api/data/notfall-*.txt
+
 # Python-Bytecode (ops-Skripte)
 __pycache__/

@@ -4,7 +4,7 @@
  *
  * Zweck: Das Passwort des Admin-Benutzers neu setzen, ohne SSH-Kennwort.
  * Der Weg ist ein einmaliges, langes Zeichen (TOKEN). Ohne das richtige Zeichen
- * antwortet die Datei mit 404, also wie "gibt es nicht".
+ * antwortet die Datei mit Status 404 und dem Text "Nicht gefunden.".
  *
  * Aufrufe:
  *   ?token=...            zeigt die Benutzernamen
@@ -20,13 +20,34 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('X-Robots-Tag: noindex');
 
 /**
- * Zeichen, das den Weg öffnet. Es steht absichtlich NICHT im Quelltext, weil das
- * Repository öffentlich ist: Gültig ist der Inhalt von data/notfall-token.txt. Die
- * Datei liegt neben der Datenbank, ist nicht versioniert und überlebt Deploys.
- * Der Wert hier ist nur die Erstausstattung, bis die Datei geschrieben ist.
+ * Zeichen, das den Weg öffnet. Es steht NICHT im Quelltext, weil das Repository
+ * öffentlich ist: Gültig ist allein der Inhalt von data/notfall-zeichen-2026-12.txt.
+ * Die Datei liegt neben der Datenbank, ist nicht versioniert und überlebt Deploys.
+ *
+ * Fehlt die Datei oder hat ihr Inhalt nicht genau die Form TOKEN_MUSTER (40 kleine
+ * Hex-Zeichen, so wie ?neu und der Befehl unten sie würfeln), ist der Weg zu: Jede
+ * Anfrage bekommt 404. Die Form lässt kein von Hand getipptes Wort zu und auch nicht
+ * die frühere Erstausstattung (die hatte 32 Zeichen).
+ *
+ * Vom 17.11. bis 11.12.2026 galt ohne Datei eine Erstausstattung aus dem Quelltext;
+ * die stand damit im öffentlichen Repository und in seinem Verlauf und gilt nie mehr.
+ * Mit ihr ließ sich über ?neu auch die damalige Datei data/notfall-token.txt
+ * schreiben. Was dort liegt, kann also von einem Fremden stammen: Deshalb trägt die
+ * Datei seit 11.12.2026 einen neuen Namen, und die alte wird nicht mehr gelesen.
+ *
+ * Ein neues Zeichen legt an, wer am Server angemeldet ist (siehe
+ * admin-passwort-setzen.sh für den Weg ohne Netz). Erst in eine Zwischendatei, damit
+ * bei einem Fehler keine halbe Datei liegt; eine leere oder kaputte Datei heißt nur,
+ * dass der Weg zu bleibt:
+ *   cd domains/sunds-messebau.de/public_html/api && umask 077 \
+ *     && openssl rand -hex 20 > data/notfall-zeichen.neu \
+ *     && mv data/notfall-zeichen.neu data/notfall-zeichen-2026-12.txt
+ *
+ * Diese Änderung nicht zurücknehmen (kein git revert): Das brächte die öffentliche
+ * Erstausstattung zurück. Stört der Weg, wird diese Datei ganz entfernt.
  */
-const TOKEN_ERSTSATZ = 'f3a91c7d2b45e8a06c1d94be7f30528a';
-const TOKEN_DATEI = __DIR__ . '/data/notfall-token.txt';
+const TOKEN_DATEI = __DIR__ . '/data/notfall-zeichen-2026-12.txt';
+const TOKEN_MUSTER = '/\A[0-9a-f]{40}\z/';
 const PASSWORT_MIN_BYTES = 12;
 const PASSWORT_MAX_BYTES = 72;
 
@@ -37,20 +58,21 @@ function abbruch(string $meldung, int $code = 400): void
     exit;
 }
 
-/** Gültiges Zeichen: aus der Datei, sonst die Erstausstattung. */
+/** Gültiges Zeichen: nur aus der Datei. Leer heißt: Der Weg ist zu. */
 function gueltigesToken(): string
 {
     if (is_file(TOKEN_DATEI)) {
         $inhalt = trim((string) @file_get_contents(TOKEN_DATEI));
-        if (strlen($inhalt) >= 32) {
+        if (preg_match(TOKEN_MUSTER, $inhalt) === 1) {
             return $inhalt;
         }
     }
-    return TOKEN_ERSTSATZ;
+    return '';
 }
 
 $gegeben = (string) ($_GET['token'] ?? '');
-if ($gegeben === '' || !hash_equals(gueltigesToken(), $gegeben)) {
+$gueltig = gueltigesToken();
+if ($gueltig === '' || $gegeben === '' || !hash_equals($gueltig, $gegeben)) {
     abbruch('Nicht gefunden.', 404);
 }
 
